@@ -166,6 +166,7 @@ app.get("/api/v1/providers", async () => ({
   video: [
     { key: "gemini", label: "Google Veo" },
     { key: "fal", label: "fal.ai (Kling, Wan, etc.)" },
+    { key: "deftrouter", label: "Deftrouter (Seedance 2.0 Fast)" },
   ],
 }));
 

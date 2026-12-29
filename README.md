@@ -86,7 +86,7 @@ Mix and match providers or go all-in on one ecosystem:
 | **Search** | Native (provider built-in), Tavily, or parametric knowledge |
 | **TTS** | ElevenLabs, Inworld, OpenAI TTS, Gemini TTS, Kokoro (free, local) |
 | **Images** | Gemini Imagen, OpenAI DALL-E |
-| **Video** | Google Veo 3.1, fal.ai Kling 2.6 Pro (with cross-provider fallback, negative prompts, structured cinematography prompts) |
+| **Video** | Google Veo 3.1, fal.ai Kling 2.6 Pro, or [Seedance 2.0 Fast via Deftrouter](docs/content/docs/providers/video.mdx) (opt-in) |
 | **Music** | Google Lyria 3 Pro (AI-generated, $0.08/track), Bundled library (free) |
 | **Stock** | Pexels, Pixabay (both searched, vision-verified, with AI fallback) |
 
@@ -173,7 +173,7 @@ pnpm start "your topic" --score output/2026-04-10-111939-.../score.json
 | `--image-provider <name>` | Image provider (`gemini`, `openai`) | `gemini` |
 | `--tts-provider <name>` | TTS provider (`elevenlabs`, `inworld`, `kokoro`, `gemini-tts`, `openai-tts`) | `elevenlabs` |
 | `--music-provider <name>` | Music provider (`bundled`, `lyria`) | `bundled` |
-| `--video-provider <name>` | Video provider (`gemini`, `fal`) | auto-detect |
+| `--video-provider <name>` | Video provider (`gemini`, `fal`, `deftrouter`) | auto-detect |
 | `--archetype <name>` | Override visual archetype | LLM chooses |
 | `--platform <name>` | Target platform (`youtube`, `tiktok`, `instagram`) | `youtube` |
 | `--dry-run` | Output DirectorScore JSON without generating assets | off |

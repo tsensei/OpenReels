@@ -1000,7 +1000,15 @@ export async function runPipeline(
       const musicGenerated = visualsResult.musicResolution?.provider === "lyria";
       const actualCost = computeActualLLMCost(
         llmUsages,
-        { aiImages, ttsCharacters, aiVideos: aiVideoScenes, musicGenerated },
+        {
+          aiImages,
+          ttsCharacters,
+          aiVideos: aiVideoScenes,
+          musicGenerated,
+          quotedVideoUsd: opts.videoProvider === "deftrouter"
+            ? log.videoResolutions?.reduce((sum, video) => sum + (video.quotedUsd ?? 0), 0) ?? 0
+            : undefined,
+        },
         opts.llm.id,
         opts.imageProvider,
         opts.ttsProvider,

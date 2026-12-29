@@ -12,6 +12,7 @@ import type { PipelineCallbacks } from "../../pipeline/utils.js";
 import { optimizeImagePrompt } from "../../agents/image-prompter.js";
 
 export interface VideoResolution {
+  quotedUsd?: number;
   method: "image_to_video" | "image_fallback";
   provider: string;
   durationSeconds: number | null;
@@ -131,6 +132,7 @@ export async function resolveAIVideo(
         durationSeconds: videoResult.durationSeconds,
         videoResolution: {
           method: "image_to_video",
+          quotedUsd: videoResult.quotedUsd,
           provider: providerName,
           durationSeconds: videoResult.durationSeconds,
           imageGenTimeMs,

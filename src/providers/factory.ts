@@ -38,6 +38,7 @@ import { InworldTTS } from "./tts/inworld.js";
 import { KokoroTTS } from "./tts/kokoro.js";
 import { OpenAITTS } from "./tts/openai.js";
 import { WhisperAligner } from "./tts/whisper-aligner.js";
+import { DeftrouterVideo } from "./video/deftrouter.js";
 import { FalVideo } from "./video/fal.js";
 import { GeminiVideo } from "./video/gemini.js";
 
@@ -187,7 +188,10 @@ export function createProviders(config: ProviderConfig): Providers {
   const falKey = k["FAL_API_KEY"] ?? process.env["FAL_API_KEY"];
   const videoPrimary = config.video ?? (googleKey ? "gemini" : falKey ? "fal" : undefined);
 
-  if (videoPrimary === "fal") {
+  if (videoPrimary === "deftrouter") {
+    // A failed poll can still mean a paid clip. Fall back to the still, not a second vendor.
+    videoProviders.push(new DeftrouterVideo(config.videoModel, k["DEFTROUTER_API_KEY"]));
+  } else if (videoPrimary === "fal") {
     if (falKey) videoProviders.push(new FalVideo(undefined, falKey));
     if (googleKey) videoProviders.push(new GeminiVideo(config.videoModel, googleKey));
   } else if (videoPrimary === "gemini" || videoPrimary === undefined) {
