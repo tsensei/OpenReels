@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import packageInfo from "../../package.json" with { type: "json" };
 import { Command, Option } from "commander";
 import { PACING_CONFIG } from "../agents/creative-director.js";
 import type {
@@ -10,8 +10,7 @@ import type {
   VideoProviderKey,
 } from "../schema/providers.js";
 
-const require = createRequire(import.meta.url);
-const { version } = require("../../package.json") as { version: string };
+const { version } = packageInfo;
 
 export interface CLIOptions {
   topic: string;
@@ -162,6 +161,7 @@ export function parseArgs(): CLIOptions {
       new Option("--video-provider <provider>", "Video generation provider").choices([
         "gemini",
         "fal",
+        "deftrouter",
       ]),
     )
     .option(

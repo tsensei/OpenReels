@@ -1,3 +1,4 @@
+import { MAX_CLIP_SECONDS, MAX_USD_PER_SECOND } from "../providers/video/deftrouter.js";
 import type { DirectorScore } from "../schema/director-score.js";
 import type {
   ImageProviderKey,
@@ -96,6 +97,12 @@ const TOKEN_ESTIMATES = {
   imagePrompter: { input: 800, output: 200 },
 };
 
+function estimateClipCost(provider?: VideoProviderKey): number {
+  // Narration timing is unknown at confirmation. Budget for the longest Seedance clip.
+  if (provider === "deftrouter") return MAX_CLIP_SECONDS * MAX_USD_PER_SECOND;
+  return 6 * (provider === "fal" ? PRICING.falKlingPerSecond : PRICING.veoLitePerSecond);
+}
+
 export function estimateCost(
   score: DirectorScore,
   imageProvider: ImageProviderKey = "gemini",
@@ -140,10 +147,9 @@ export function estimateCost(
   const perImage = imageProvider === "openai" ? PRICING.openaiPerImage : PRICING.geminiPerImage;
   const imageCost = aiImages * perImage;
 
-  // Video generation cost: ~6 seconds per clip at provider rate
-  const videoPerSecond =
-    videoProvider === "fal" ? PRICING.falKlingPerSecond : PRICING.veoLitePerSecond;
-  const videoCost = aiVideoScenes * 6 * videoPerSecond;
+  // Price before narration timing is available.
+  const perVideo = estimateClipCost(videoProvider);
+  const videoCost = aiVideoScenes * perVideo;
 
   // Music generation cost: Lyria $0.08/track + ~1 LLM call for prompter
   const musicCost =
@@ -160,7 +166,7 @@ export function estimateCost(
         break;
       case "ai_video":
         // Phase 1 image + image prompt + motion prompt + video gen
-        cost = perImage + callCost(TOKEN_ESTIMATES.imagePrompter) * 2 + 6 * videoPerSecond;
+        cost = perImage + callCost(TOKEN_ESTIMATES.imagePrompter) * 2 + perVideo;
         break;
       case "stock_image":
       case "stock_video":
@@ -248,7 +254,13 @@ export function formatCostEstimate(
  */
 export function computeActualLLMCost(
   usages: LLMUsage[],
-  nonLlm: { aiImages: number; ttsCharacters: number; aiVideos?: number; musicGenerated?: boolean },
+  nonLlm: {
+    aiImages: number;
+    ttsCharacters: number;
+    aiVideos?: number;
+    quotedVideoUsd?: number;
+    musicGenerated?: boolean;
+  },
   provider: LLMProviderKey = "anthropic",
   imageProvider: ImageProviderKey = "gemini",
   ttsProvider: TTSProviderKey = "elevenlabs",
@@ -264,10 +276,8 @@ export function computeActualLLMCost(
   const ttsCost = nonLlm.ttsCharacters * ttsPerChar;
   const perImage = imageProvider === "openai" ? PRICING.openaiPerImage : PRICING.geminiPerImage;
   const imageCost = nonLlm.aiImages * perImage;
-  const videoPerSecond =
-    videoProvider === "fal" ? PRICING.falKlingPerSecond : PRICING.veoLitePerSecond;
   const aiVideos = nonLlm.aiVideos ?? 0;
-  const videoCost = aiVideos * 6 * videoPerSecond;
+  const videoCost = nonLlm.quotedVideoUsd ?? aiVideos * estimateClipCost(videoProvider);
   const musicCost = nonLlm.musicGenerated && musicProvider === "lyria" ? PRICING.lyriaPerTrack : 0;
   const totalCost = llmCost + ttsCost + imageCost + videoCost + musicCost;
 

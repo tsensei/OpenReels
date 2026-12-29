@@ -364,3 +364,18 @@ describe("formatActualCost", () => {
     expect(formatted).toContain("Images:");
   });
 });
+
+it("budgets the longest Seedance clip before narration and reports the quote after generation", () => {
+  const score = makeScore([{ visual_type: "ai_video", script_line: "A short scene" }]);
+  const estimate = estimateCost(score, "gemini", "elevenlabs", "deftrouter");
+  expect(estimate.videoCost).toBeCloseTo(15 * 0.043);
+  const actual = computeActualLLMCost(
+    [],
+    { aiImages: 1, ttsCharacters: 13, aiVideos: 1, quotedVideoUsd: 0.2952936 },
+    "openai",
+    "gemini",
+    "elevenlabs",
+    "deftrouter",
+  );
+  expect(actual.videoCost).toBeCloseTo(0.2952936);
+});

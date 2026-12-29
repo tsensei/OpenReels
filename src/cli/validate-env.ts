@@ -50,6 +50,12 @@ export function validateEnv(opts: {
         opts.musicProvider === "lyria",
     },
     {
+      key: "DEFTROUTER_API_KEY",
+      provider: "Deftrouter (Seedance video)",
+      signupUrl: "https://deftrouter.com/",
+      required: opts.videoProvider === "deftrouter",
+    },
+    {
       key: "ELEVENLABS_API_KEY",
       provider: "ElevenLabs (TTS)",
       signupUrl: "https://elevenlabs.io/",

@@ -472,3 +472,31 @@ describe("createProviders", () => {
     if (!origFal) delete process.env["FAL_API_KEY"];
   });
 });
+
+describe("explicit Seedance video selection", () => {
+  const config = {
+    llm: "openai",
+    tts: "openai-tts",
+    image: "openai",
+    keys: { GOOGLE_API_KEY: "fixture", FAL_API_KEY: "fixture", DEFTROUTER_API_KEY: "fixture" },
+  } as const;
+
+  it("keeps the existing automatic providers even with a Deftrouter key", () => {
+    expect(createProviders(config).videoProviders.map((p) => p.supportedDurations)).toEqual([
+      [4, 6, 8],
+      [5, 10],
+    ]);
+  });
+
+  it("uses only the requested provider and can fit a seven-second shot", () => {
+    const providers = createProviders({ ...config, video: "deftrouter" }).videoProviders;
+    expect(providers).toHaveLength(1);
+    expect(providers[0]?.supportedDurations).toContain(7);
+  });
+
+  it("rejects an empty job key instead of silently using another account", () => {
+    expect(() =>
+      createProviders({ ...config, video: "deftrouter", keys: { DEFTROUTER_API_KEY: "" } }),
+    ).toThrow("DEFTROUTER_API_KEY");
+  });
+});

@@ -10,6 +10,7 @@ The video provider generates short AI video clips from a source image and a moti
 | Provider | Default model | Env var | Flag value | Cost |
 |----------|--------------|---------|------------|------|
 | Google Veo | `veo-3.1-lite-generate-preview` | `GOOGLE_API_KEY` | `gemini` | ~$0.05/sec ($0.30/6s clip) |
+| Deftrouter | `seedance-2.0-fast` | `DEFTROUTER_API_KEY` | `deftrouter` | 480p, quote limit $0.043/sec |
 | fal.ai Kling | `kling-video/v2.1/standard/image-to-video` | `FAL_API_KEY` | `fal` | ~$0.07/sec ($0.35/5s clip) |
 
 ## Usage
@@ -54,12 +55,35 @@ Each provider supports specific clip durations:
 |----------|-------------------|
 | Google Veo | 4s, 6s, 8s |
 | fal.ai Kling | 5s, 10s |
+| Deftrouter | Every whole second from 4s to 15s |
 
 The pipeline picks the smallest supported duration that is >= the target scene duration. If the target exceeds all supported durations, it picks the maximum (clips are trimmed during assembly, never looped).
 
+## Seedance first-frame animation
+
+For a seven-second scene, Seedance can generate exactly seven seconds. Set
+`DEFTROUTER_API_KEY` in your environment and select `--video-provider deftrouter`
+or set `providers.video` to `"deftrouter"` in the job API. Supplying the key
+alone never selects this provider.
+
+OpenReels uploads the scene image and uses it as the first frame. The motion
+prompt and image ID go to the quote and generation endpoints. This adapter
+uses Seedance 2.0 Fast at 480p with audio disabled, and ignores negative prompts.
+Before narration timing is known, the estimate allows up to 15 seconds per AI
+clip. The adapter skips submission if the quote exceeds $0.043 per second.
+The final cost report uses quotes for saved clips. Check Task Logs for any
+charges on interrupted jobs.
+
+A failed request falls back to the still image. OpenReels never retries a
+submission or buys a second clip from a backup provider in this mode.
+If polling or downloading fails, use the task ID from the warning to check
+`GET /v1/videos/{id}` and download the completed MP4 from
+`GET /v1/videos/{id}/content` with the same key. If submission was interrupted
+before an ID came back, check Task Logs before trying again.
+
 ## Cross-provider fallback
 
-If both `GOOGLE_API_KEY` and `FAL_API_KEY` are available, the pipeline constructs both video providers and tries them in order:
+For Gemini and fal.ai, if both `GOOGLE_API_KEY` and `FAL_API_KEY` are available, the pipeline constructs both video providers and tries them in order:
 
 1. **Primary** — The provider set by `--video-provider` (or auto-detected)
 2. **Secondary** — The other available provider
